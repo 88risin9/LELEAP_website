@@ -15,6 +15,9 @@ const arrow = '<span aria-hidden="true">→</span>';
 const linkButton = (path, text, outline = false) =>
   `<a class="button${outline ? ' outline' : ''}" href="#/${path}">${tr(text)} ${arrow}</a>`;
 const list = items => `<ul>${items.map(item => `<li>${tr(item)}</li>`).join('')}</ul>`;
+const relatedLink = link => link
+  ? `<a class="related" href="#/${link.path}">${tr(link.label)} ${arrow}</a>`
+  : '';
 
 // Hash routes work over file:// without a server or rewrite rules.
 function getRoute() {
@@ -72,8 +75,8 @@ function Home() {
       <p class="eyebrow">${tr(home.eyebrow)}</p>
       <h1>${line1}<br><span>${line2}</span></h1>
       <p class="intro">${tr(home.intro)}</p>
-      <div class="actions">${linkButton('about/company', navigation.about)}
-        ${linkButton('partnerships', home.partner, true)}</div>
+      <div class="actions">${linkButton('partnerships', home.partner)}
+        ${linkButton('about/company', navigation.about, true)}</div>
     </div>
     ${ImagePlaceholder(home.image, '4:3', home.imageTitle)}
   </section>
@@ -104,6 +107,7 @@ function AboutContent(item) {
       ${item.items ? `<div class="values">${item.items.map(([name, text]) =>
         `<div><h3>${tr(name)}</h3><p>${tr(text)}</p></div>`).join('')}</div>` : ''}
       ${(item.paragraphs || []).map(text => `<p>${tr(text)}</p>`).join('')}
+      ${relatedLink(item.related)}
       ${item.image ? ImagePlaceholder(item.image) : ''}
     </article>
   </div>`;
@@ -114,8 +118,10 @@ function ServiceContent(item) {
     <section class="service">
       ${ImagePlaceholder(item.image, '4:3')}
       <div><h2>${tr(item.name)}</h2><p>${tr(item.intro)}</p>
+        <h3>${tr(labels.scenario)}</h3><p>${tr(item.scenario)}</p>
         <h3>${tr(labels.scope)}</h3>${list(item.scope)}
-        ${linkButton('contact?type=' + item.type, labels.enquire)}
+        <div class="service-actions">${linkButton('contact?type=' + item.type, item.action)}
+          ${relatedLink(item.related)}</div>
       </div>
     </section>`;
 }
@@ -127,7 +133,7 @@ function IndustryContent(item) {
       <div class="products">${item.products.map(([name, description]) =>
         `<figure>${ImagePlaceholder(description, '1:1')}<figcaption>${tr(name)}</figcaption></figure>`
       ).join('')}</div>
-      ${linkButton('contact?category=' + item.id, labels.cooperate)}
+      ${linkButton('contact?category=' + item.id, item.action)}
     </section>`;
 }
 
@@ -137,14 +143,21 @@ function FAQ() {
   </section>`;
 }
 
-function PartnershipContent() {
+function PartnershipContent(params) {
   return `${PageTitle(labels.partnerships)}<div class="partners">
-    ${partnerships.map(partner => `<section>
+    ${partnerships.map(partner => `<section${partner.type === params.get('partner') ? ' class="selected-partner"' : ''}>
       ${ImagePlaceholder(partner.image)}
       <h2>${tr(partner.name)}</h2><p>${tr(partner.intro)}</p>
       ${list(partner.scope)}${linkButton('contact?type=' + partner.type, partner.action)}
     </section>`).join('')}
-  </div>${FAQ()}`;
+  </div>
+  <section class="process">
+    <h2>${tr(labels.process)}</h2>
+    <ol>${processSteps.map((step, i) => `<li>
+      <span class="index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${tr(step)}
+    </li>`).join('')}</ol>
+  </section>
+  ${FAQ()}`;
 }
 
 function ContactForm(params) {
@@ -157,51 +170,86 @@ function ContactForm(params) {
     ${Object.entries(choices).map(([key, text]) =>
       `<option value="${key}"${params.get(name) === key ? ' selected' : ''}>${tr(text)}</option>`
     ).join('')}</select></label>`;
-  return `<form novalidate>
-    <h2>${tr(formText.title)}</h2>
+  return `<form novalidate aria-labelledby="enquiry-title" aria-describedby="preview-note">
+    <div class="full">
+      <h2 id="enquiry-title">${tr(formText.title)}</h2>
+      <p id="preview-note">${tr(formText.preview)}</p>
+    </div>
+    ${select('type', enquiryTypes)}${select('category', categories)}
     ${input('fullName', 'text', 'name')}${input('company', 'text', 'organization')}
-    ${input('email', 'email', 'email')}${input('country', 'text', 'country-name')}
-    ${input('phone', 'tel', 'tel')}${select('type', enquiryTypes)}
-    ${select('category', categories)}${input('quantity')}
-    <label class="full">${tr(formText.message)}<textarea name="message" rows="4"></textarea></label>
+    ${input('email', 'email', 'email')}${input('phone', 'tel', 'tel')}
+    ${input('country', 'text', 'country-name')}${input('market')}
+    ${input('products')}${input('brandName')}${input('quantity')}
+    <div class="full">
+      <label for="message">${tr(formText.message)}</label>
+      <p id="message-hint" aria-live="polite"></p>
+      <textarea name="message" id="message" aria-describedby="message-hint" rows="3"></textarea>
+    </div>
     <div class="full"><button class="button" type="submit">${tr(formText.submit)} ${arrow}</button>
     <p role="status" hidden>${tr(formText.notice)}</p></div>
   </form>`;
 }
 
+// Keep hidden drafts in the current form, but exclude them from active fields.
+const extraFields = {
+  market: ['sourcing', 'purchasing', 'brand', 'oem'],
+  products: ['supplier'],
+  brandName: ['brand'],
+  quantity: ['sourcing', 'purchasing', 'oem']
+};
+
+function updateEnquiry(form) {
+  const type = form.elements.namedItem('type').value;
+  const visible = [form.elements.namedItem('country')];
+  for (const [name, types] of Object.entries(extraFields)) {
+    const field = form.elements.namedItem(name);
+    field.disabled = !types.includes(type);
+    field.closest('label').hidden = field.disabled;
+    if (!field.disabled) visible.push(field);
+  }
+  visible.forEach((field, index) => {
+    field.closest('label').classList.toggle('full', index === visible.length - 1 && index % 2 === 0);
+  });
+  form.querySelector('#message-hint').textContent = tr(enquiryHints[type] || enquiryHints.general);
+}
+
 function Contact(params) {
   return `${PageTitle(labels.contact)}<div class="contact-layout">
+    ${ContactForm(params)}
     <aside><h2>${company.brand}</h2><p>${tr(company.name)}<br>${tr(company.location)}</p>
       <dl>${company.contacts.map(({ label, value }) =>
         `<dt>${tr(label)}</dt><dd>${value || tr(labels.pending)}</dd>`).join('')}</dl>
-    </aside>${ContactForm(params)}
+    </aside>
   </div>`;
 }
 
-function render() {
+function render(previousForm = null) {
   const { page, item, params } = getRoute();
   const views = {
     home: Home, about: () => AboutContent(item), services: () => ServiceContent(item),
-    industries: () => IndustryContent(item), partnerships: PartnershipContent, contact: () => Contact(params)
+    industries: () => IndustryContent(item), partnerships: () => PartnershipContent(params), contact: () => Contact(params)
   };
   document.documentElement.lang = language;
   document.title = [item && tr(item.name), tr(navigation[page]), company.brand].filter(Boolean).join(' · ');
   app.innerHTML = `${Header(page)}<main class="wrap ${page}">${views[page]()}</main>${Footer()}`;
+  const form = app.querySelector('form');
+  if (form) {
+    if (previousForm) {
+      for (const field of previousForm.elements) {
+        if (field.name) form.elements.namedItem(field.name).value = field.value;
+      }
+      form.querySelector('[role=status]').hidden = previousForm.querySelector('[role=status]').hidden;
+    }
+    updateEnquiry(form);
+  }
 }
 
 function switchLanguage(code) {
   const form = app.querySelector('form');
-  const values = form && new FormData(form);
-  const notified = form && !form.querySelector('[role=status]').hidden;
   const expanded = [...app.querySelectorAll('details')].map(el => el.open);
   language = code;
   try { localStorage.setItem('leleap-language', code); } catch { /* Session only. */ }
-  render();
-  if (values) {
-    const updated = app.querySelector('form');
-    values.forEach((value, name) => { updated.elements.namedItem(name).value = value; });
-    updated.querySelector('[role=status]').hidden = !notified;
-  }
+  render(form);
   app.querySelectorAll('details').forEach((el, i) => { el.open = expanded[i]; });
   app.querySelector(`[data-language="${code}"]`).focus({ preventScroll: true });
 }
@@ -225,12 +273,24 @@ app.addEventListener('keydown', event => {
     app.querySelector('.menu-toggle').focus();
   }
 });
+app.addEventListener('change', event => {
+  if (event.target.name === 'type') updateEnquiry(event.target.form);
+});
+app.addEventListener('input', event => {
+  if (event.target.form) event.target.form.querySelector('[role=status]').hidden = true;
+});
 app.addEventListener('submit', event => {
   event.preventDefault();
   event.target.querySelector('[role=status]').hidden = false;
 });
-window.addEventListener('hashchange', () => {
+function showPage() {
   render();
-  window.scrollTo(0, 0);
-});
-render();
+  const partner = app.querySelector('.selected-partner');
+  if (partner && window.matchMedia('(max-width: 760px)').matches) {
+    partner.scrollIntoView({ block: 'start' });
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+window.addEventListener('hashchange', showPage);
+showPage();

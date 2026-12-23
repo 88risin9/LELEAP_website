@@ -18,7 +18,7 @@ const navigation = {
   home: t('Home', '首頁', '首页'),
   about: t('About Us', '關於我們', '关于我们'),
   services: t('Services', '業務服務', '业务服务'),
-  industries: t('Industries', '關注領域', '关注领域'),
+  industries: t('Product Focus', '關注領域', '关注领域'),
   partnerships: t('Partnerships', '商務合作', '商务合作'),
   contact: t('Contact Us', '聯絡我們', '联系我们')
 };
@@ -33,10 +33,13 @@ const labels = {
   services: t('Our Services', '業務服務', '业务服务'),
   serviceIntro: t('Trade Solutions for a Connected World.', '連繫全球市場的貿易方案。', '连接全球市场的贸易方案。'),
   scope: t('Scope of services', '服務範圍', '服务范围'),
-  enquire: t('Enquire About This Service', '業務查詢', '业务咨询'),
-  industries: t('Our Focus', '關注領域', '关注领域'),
+  scenario: t('When to get in touch', '適用情況', '适用场景'),
+  industries: navigation.industries,
   focusIntro: t('Products for a Better Everyday.', '讓日常生活更美好的產品。', '让日常生活更美好的产品。'),
-  cooperate: t('Discuss a Partnership', '洽談合作', '合作咨询'),
+  seeServices: t('Explore Our Services', '了解我們的業務', '了解我们的业务'),
+  seeFocus: t('Explore Our Product Focus', '瀏覽關注領域', '浏览关注领域'),
+  seePartners: t('Ways to Work Together', '了解合作方式', '了解合作方式'),
+  process: t('How We Work Together', '合作流程', '合作流程'),
   partnerships: t('Let’s Grow Together.', '攜手成長。', '携手成长。'),
   faq: t('Frequently Asked Questions', '常見問題', '常见问题'),
   contact: t('Let’s Start a Conversation.', '與我們聯絡。', '与我们联系。'),
@@ -45,9 +48,9 @@ const labels = {
 
 const home = {
   eyebrow: t('Hong Kong · International Trade', '香港 · 國際貿易', '香港 · 国际贸易'),
-  intro: t('Based in Hong Kong, LELEAP connects innovative products, manufacturers and global business partners through international trade and sourcing.',
-    '立足香港，樂樂成透過國際貿易與環球採購，連繫創新產品、製造商及全球商業夥伴。',
-    '立足香港，乐乐成通过国际贸易与全球采购，连接创新产品、制造商及全球商业伙伴。'),
+  intro: t('LELEAP is a Hong Kong-based international trading company connecting buyers, manufacturers and brands through global sourcing, product development and distribution.',
+    '樂樂成是一家立足香港的國際貿易公司，透過全球採購、產品開發及品牌分銷，連繫國際買家、製造商與品牌夥伴。',
+    '乐乐成是一家立足香港的国际贸易公司，通过全球采购、产品开发及品牌分销，连接国际买家、制造商与品牌合作伙伴。'),
   partner: t('Partner With Us', '與我們合作', '与我们合作'),
   imageTitle: t('Modern Living', '現代生活', '现代生活'),
   image: t('Innovative consumer products, smart devices and home essentials in a contemporary living space.',
@@ -58,6 +61,7 @@ const home = {
 const about = [
   {
     id: 'company', name: t('Company Profile', '公司簡介', '公司介绍'),
+    related: { path: 'services', label: labels.seeServices },
     title: t('From Hong Kong to Global Markets.', '立足香港，走向世界。', '立足香港，走向世界。'),
     paragraphs: [
       t('LELEAP is a Hong Kong-based international trading company focused on innovative consumer products, smart living and global sourcing.',
@@ -76,6 +80,7 @@ const about = [
   },
   {
     id: 'story', name: t('Brand Story', '品牌故事', '品牌故事'),
+    related: { path: 'industries', label: labels.seeFocus },
     title: t('The Meaning Behind LELEAP.', 'LELEAP 的名字由來。', 'LELEAP 的名字由来。'),
     items: [
       ['LE', t('“LE” reflects the joy of everyday life and a positive outlook.', '「樂」代表快樂、美好生活與積極的態度。', '“乐”代表快乐、美好生活与积极的态度。')],
@@ -91,6 +96,7 @@ const about = [
   },
   {
     id: 'vision', name: t('Vision & Mission', '願景與使命', '愿景与使命'),
+    related: { path: 'about/values', label: t('Discover Our Values', '了解核心價值觀', '了解核心价值观') },
     items: [
       [t('Vision', '願景', '愿景'), t('To become a trusted bridge between innovative products and global markets.', '成為連繫創新產品與全球市場、值得信賴的橋樑。', '成为连接创新产品与全球市场、值得信赖的桥梁。')],
       [t('Mission', '使命', '使命'), t('To connect businesses with thoughtfully selected products and collaborative trade solutions that improve everyday life.', '與企業攜手挑選合適產品，制定貿易方案，改善日常生活。', '与企业携手挑选合适的产品，制定贸易方案，改善日常生活。')]
@@ -99,6 +105,7 @@ const about = [
   },
   {
     id: 'values', name: t('Core Values', '核心價值觀', '核心价值观'),
+    related: { path: 'about/why', label: t('Why LELEAP?', '為何選擇我們', '为什么选择我们') },
     items: [
       [t('Integrity', '誠信', '诚信'), t('We communicate openly about expectations and commitments.', '坦誠溝通，清楚交代雙方的期望與承諾。', '坦诚沟通，明确双方的期望和承诺。')],
       [t('Innovation', '創新', '创新'), t('We look for new ways to solve everyday problems.', '探索新方法，解決日常生活中的難題。', '探索新方法，解决日常生活中的难题。')],
@@ -106,12 +113,38 @@ const about = [
       [t('Collaboration', '合作', '合作'), t('We listen to buyers, brands and manufacturers to find common ground.', '聆聽買家、品牌與製造商的需要，尋找合作契機。', '倾听买家、品牌和制造商的需求，寻找合作机会。')],
       [t('Growth', '成長', '成长'), t('We learn from feedback and look for ways to grow with our partners.', '從意見中學習，與夥伴共同成長。', '从反馈中学习，与伙伴共同成长。')]
     ]
+  },
+  {
+    id: 'why', name: t('Why LELEAP', '為何選擇我們', '为什么选择我们'),
+    related: { path: 'partnerships', label: labels.seePartners },
+    items: [
+      [t('Based in Hong Kong', '立足香港', '立足香港'),
+        t('From Hong Kong, we look at how a product fits its intended market, from local preferences to distribution options.',
+          '我們立足香港，從各地消費習慣及分銷渠道出發，探討產品是否適合目標市場。',
+          '我们立足香港，从各地消费习惯和分销渠道出发，探讨产品是否适合目标市场。')],
+      [t('Products for Everyday Life', '關注日常所需', '关注日常所需'),
+        t('We look for practical improvements to everyday tasks, from organising a small kitchen to caring for a pet.',
+          '從小廚房的收納到照顧寵物，我們關注創新產品如何解決日常難題。',
+          '从小厨房的收纳到照顾宠物，我们关注创新产品如何解决日常难题。')],
+      [t('Flexible Ways to Work Together', '靈活的合作方式', '灵活的合作方式'),
+        t('A conversation can start with a sourcing brief, a sample to refine or a brand looking for a new market.',
+          '一份採購需求、一件有待改良的樣辦，或一個有意開拓新市場的品牌，都可以是合作的起點。',
+          '一份采购需求、一件有待改进的样品，或一个希望拓展新市场的品牌，都可以是合作的起点。')],
+      [t('Long-term Partnerships', '重視長遠合作', '重视长期合作'),
+        t('We aim to agree on expectations early and use feedback from buyers and manufacturers to improve future projects.',
+          '我們希望在合作初期釐清雙方期望，並參考買家與製造商的意見，改進日後的合作方式。',
+          '我们希望在合作初期明确双方期望，并根据买家与制造商的反馈，持续改进合作方式。')]
+    ]
   }
 ];
 
 const services = [
   {
-    id: 'trading', type: 'purchasing', name: t('International Trading', '國際貿易', '国际贸易'),
+    id: 'trading', type: 'trading', name: t('International Trading', '國際貿易', '国际贸易'),
+    scenario: t('You have a product in mind and want to discuss cross-border transactions, import procedures or shipping.',
+      '您已選定產品，想了解跨境交易、進出口手續或貨運安排。', '您已选定产品，想了解跨境交易、进出口手续或运输安排。'),
+    action: t('Discuss International Trade', '洽談國際貿易', '洽谈国际贸易'),
+    related: { path: 'services/sourcing', label: t('Still Looking for a Product?', '仍在物色產品？', '还在寻找产品？') },
     intro: t('Supporting international product trading, import and export coordination and cross-border business cooperation.', '支援國際商品貿易、進出口協調及跨境商務合作。', '支持国际商品贸易、进出口协调及跨境商务合作。'),
     scope: [
       t('Import & Export Coordination', '進出口協調', '进出口协调'),
@@ -123,6 +156,10 @@ const services = [
   },
   {
     id: 'sourcing', type: 'sourcing', name: t('Global Sourcing', '全球採購', '全球采购'),
+    scenario: t('You need to find a product or supplier, compare quotes or review samples before deciding what to buy.',
+      '您想物色產品或供應商，並在採購前比較報價或查看樣辦。', '您想寻找产品或供应商，并在采购前比较报价或查看样品。'),
+    action: t('Discuss Sourcing Needs', '洽談採購需求', '洽谈采购需求'),
+    related: { path: 'industries', label: labels.seeFocus },
     intro: t('Helping businesses explore suitable products, suppliers and international sourcing opportunities.', '協助企業物色合適的產品及供應商，探索海外採購機會。', '帮助企业寻找合适的产品及供应商，探索国际采购机会。'),
     scope: [
       t('Product Research', '產品研究', '产品调研'),
@@ -135,6 +172,10 @@ const services = [
   },
   {
     id: 'development', type: 'oem', name: t('Product Development', '產品開發', '产品开发'),
+    scenario: t('You want to adapt an existing design, develop a private label product or customise packaging.',
+      '您想改良現有設計、開發自有品牌產品，或訂製包裝。', '您希望改进现有设计、开发自有品牌产品，或定制包装。'),
+    action: t('Enquire About OEM / ODM', '查詢 OEM / ODM 合作', '咨询 OEM / ODM 合作'),
+    related: { path: 'industries', label: labels.seeFocus },
     intro: t('Exploring customized product development, private label and manufacturing partnerships.', '探討訂製產品開發、自有品牌及生產合作的可能。', '探索定制产品开发、自有品牌及生产合作的机会。'),
     scope: [
       t('OEM Cooperation', 'OEM 合作', 'OEM 合作'),
@@ -147,6 +188,10 @@ const services = [
   },
   {
     id: 'distribution', type: 'brand', name: t('Brand Distribution', '品牌代理及分銷', '品牌代理及分销'),
+    scenario: t('Your brand is exploring distribution channels in Hong Kong, across Asia or in other international markets.',
+      '您的品牌正考慮在香港、亞洲其他地區或海外市場拓展分銷渠道。', '您的品牌正在探索香港、亚洲其他地区或海外市场的分销渠道。'),
+    action: t('Discuss Distribution', '洽談品牌分銷', '洽谈品牌分销'),
+    related: { path: 'partnerships?partner=brand', label: t('Explore Brand Partnerships', '了解品牌合作', '了解品牌合作') },
     intro: t('Exploring international brand partnerships, regional distribution and market development opportunities.', '探討國際品牌合作、地區分銷及市場拓展機會。', '探索国际品牌合作、区域分销及市场拓展机会。'),
     scope: [
       t('Brand Partnership', '品牌合作', '品牌合作'),
@@ -163,6 +208,7 @@ const services = [
 const industries = [
   {
     id: 'smart-living', name: t('Smart Living', '智能生活', '智能生活'),
+    action: t('Discuss Smart Living Products', '洽談智能生活產品合作', '洽谈智能生活产品合作'),
     intro: t('We explore how smart technology can make everyday tasks simpler and devices easier to use.', '我們關注將智能科技融入日常生活的創新消費品，讓操作更簡單，生活更方便。', '我们关注将智能科技融入日常生活的创新消费品，让操作更简单，生活更便捷。'),
     products: [
       [t('Smart Home Accessories', '智能家居配件', '智能家居配件'), t('Lighting controls in a living room', '客廳燈光控制裝置', '客厅灯光控制设备')],
@@ -174,6 +220,7 @@ const industries = [
   },
   {
     id: 'home', name: t('Home & Lifestyle', '家居生活', '家居生活'),
+    action: t('Discuss Home & Lifestyle Products', '洽談家居用品合作', '洽谈家居用品合作'),
     intro: t('We look for practical ways to make homes more comfortable, use space well and simplify daily routines.', '我們關注善用家居空間、方便日常起居及提升生活質素的實用產品。', '我们关注能提高空间利用率、简化家务并改善居家生活品质的实用产品。'),
     products: [
       [t('Home Organization', '家居收納', '家居收纳'), t('Stackable boxes on a shelf', '層架上的可疊式收納盒', '置物架上的可叠放收纳盒')],
@@ -185,6 +232,7 @@ const industries = [
   },
   {
     id: 'pet', name: t('Pet Care', '寵物生活', '宠物生活'),
+    action: t('Discuss Pet Care Products', '洽談寵物用品合作', '洽谈宠物用品合作'),
     intro: t('We explore products that support pet wellbeing, simplify daily care and give people more ways to interact with their pets.', '我們關注寵物健康與日常護理，探索方便照顧寵物、增進人寵互動的用品。', '我们关注宠物健康和日常护理，探索方便照顾宠物、增进人宠互动的用品。'),
     products: [
       [t('Pet Accessories', '寵物用品', '宠物用品'), t('A dog playing with a tug toy', '小狗與主人玩拉繩玩具', '小狗与主人玩拉绳玩具')],
@@ -196,6 +244,7 @@ const industries = [
   },
   {
     id: 'travel', name: t('Travel & Outdoor', '旅行戶外', '旅行户外'),
+    action: t('Discuss Travel & Outdoor Products', '洽談旅行戶外用品合作', '洽谈旅行户外用品合作'),
     intro: t('We focus on portable, practical products for travel, outdoor activities and everyday life on the move.', '我們關注輕便實用、適合旅行、戶外活動及日常外出的產品。', '我们关注便携实用、适合旅行、户外活动及日常出行的产品。'),
     products: [
       [t('Travel Accessories', '旅行配件', '旅行配件'), t('Luggage tags and a passport holder', '行李牌與護照套', '行李牌与护照套')],
@@ -233,7 +282,7 @@ const partnerships = [
       'OEM / ODM',
       t('Long-term Partnership', '長期合作', '长期合作')
     ],
-    action: t('Become a Supply Partner', '成為供應夥伴', '成为供应伙伴'),
+    action: t('Introduce Your Products', '介紹您的產品', '介绍您的产品'),
     image: t('A manufacturer presenting products on a modern factory floor.', '製造商在現代化廠房展示產品與生產流程。', '制造商在现代化工厂展示产品与生产流程。')
   },
   {
@@ -250,6 +299,13 @@ const partnerships = [
     action: t('Discuss Brand Partnerships', '洽談品牌合作', '洽谈品牌合作'),
     image: t('Brand partners discussing a retail display and promotion plans.', '品牌夥伴商討產品陳列與市場推廣計劃。', '品牌伙伴讨论产品陈列与市场推广计划。')
   }
+];
+
+const processSteps = [
+  t('Get in Touch', '建立聯繫', '建立联系'),
+  t('Understand Your Needs', '了解需求', '了解需求'),
+  t('Explore Solutions', '探討方案', '探讨方案'),
+  t('Discuss a Partnership', '洽談合作', '洽谈合作')
 ];
 
 const faq = [
@@ -276,6 +332,7 @@ const faq = [
 ];
 
 const enquiryTypes = {
+  trading: t('International Trade Enquiry', '國際貿易查詢', '国际贸易咨询'),
   sourcing: t('Product Sourcing', '產品採購', '产品采购'),
   purchasing: t('Purchasing Enquiry', '採購查詢', '采购咨询'),
   supplier: t('Supplier Cooperation', '供應商合作', '供应商合作'),
@@ -295,9 +352,33 @@ const formText = {
   category: t('Product Category', '產品類別', '商品分类'),
   other: t('Other', '其他', '其他'),
   select: t('Please select', '請選擇', '请选择'),
-  quantity: t('Estimated Quantity', '預計採購數量', '预计采购数量'),
+  quantity: t('Estimated Quantity (optional)', '預計採購數量（選填）', '预计采购数量（选填）'),
+  market: t('Target Market', '目標市場', '目标市场'),
+  products: t('Main Products', '主要產品介紹', '主要产品介绍'),
+  brandName: t('Brand Name', '品牌名稱', '品牌名称'),
+  preview: t('Prototype only. This form does not send messages.',
+    '此表格只供預覽，填寫的內容不會發送。', '此表单仅供预览，填写的内容不会发送。'),
   message: t('Message', '詳細需求', '详细需求'),
   submit: t('Submit Enquiry', '提交商務查詢', '提交商务询盘'),
   notice: t('This is a website prototype. Email delivery is not connected. No message was sent.',
     '目前為網站原型，暫未連接電郵發送服務。', '当前为网站原型，暂未连接邮件发送服务。')
+};
+
+const enquiryHints = {
+  trading: t('Tell us about the goods, origin, destination and trade or shipping arrangements you want to discuss.',
+    '請說明貨品、起運地、目的地，以及希望洽談的貿易或貨運安排。',
+    '请说明货物、起运地、目的地，以及希望洽谈的贸易或运输安排。'),
+  sourcing: t('Describe the product, key specifications and any sample or delivery requirements.',
+    '請簡介所需產品、主要規格，以及對樣辦或交貨期的要求。',
+    '请介绍所需产品、主要规格，以及对样品或交期的要求。'),
+  purchasing: t('Tell us which products you are interested in and what you would like to know before purchasing.',
+    '請列明有意採購的產品，以及希望在採購前了解的事項。',
+    '请列出有意采购的产品，以及希望在采购前了解的事项。'),
+  supplier: t('Introduce your company, what sets your products apart and how you would like to work together.',
+    '請簡介貴公司、產品特色及期望的合作方式。', '请简要介绍贵公司、产品特色及期望的合作方式。'),
+  brand: t('Introduce your brand and describe the representation or distribution arrangements you have in mind.',
+    '請簡介您的品牌及期望的代理或分銷方式。', '请介绍您的品牌及期望的代理或分销方式。'),
+  oem: t('Describe your design, packaging or production needs and the current stage of your project.',
+    '請說明設計、包裝或生產需要，以及項目目前的進度。', '请说明设计、包装或生产需求，以及项目目前的进度。'),
+  general: t('What would you like to discuss with LELEAP?', '您希望與 LELEAP 洽談甚麼？', '您希望与 LELEAP 洽谈什么？')
 };
