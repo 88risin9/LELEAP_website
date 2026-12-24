@@ -16,10 +16,10 @@ const company = {
 
 const navigation = {
   home: t('Home', '首頁', '首页'),
-  about: t('About Us', '關於我們', '关于我们'),
   services: t('Services', '業務服務', '业务服务'),
-  industries: t('Product Focus', '關注領域', '关注领域'),
+  industries: t('Product Categories', '產品類別', '产品品类'),
   partnerships: t('Partnerships', '商務合作', '商务合作'),
+  about: t('About Us', '關於我們', '关于我们'),
   contact: t('Contact Us', '聯絡我們', '联系我们')
 };
 
@@ -28,8 +28,10 @@ const labels = {
   close: t('Close', '關閉', '关闭'),
   language: t('Language', '語言', '语言'),
   rights: t('All rights reserved.', '版權所有。', '版权所有。'),
+  footer: t('Footer navigation', '頁尾導覽', '页脚导航'),
   placeholder: t('Image placeholder', '圖片佔位', '图片占位'),
   about: t('About LELEAP', '關於 LELEAP', '关于 LELEAP'),
+  moreAbout: t('Our Story & Values', '故事與理念', '故事与理念'),
   services: t('Our Services', '業務服務', '业务服务'),
   serviceIntro: t('Trade Solutions for a Connected World.', '連繫全球市場的貿易方案。', '连接全球市场的贸易方案。'),
   scope: t('Scope of services', '服務範圍', '服务范围'),
@@ -37,7 +39,7 @@ const labels = {
   industries: navigation.industries,
   focusIntro: t('Products for a Better Everyday.', '讓日常生活更美好的產品。', '让日常生活更美好的产品。'),
   seeServices: t('Explore Our Services', '了解我們的業務', '了解我们的业务'),
-  seeFocus: t('Explore Our Product Focus', '瀏覽關注領域', '浏览关注领域'),
+  seeFocus: t('Explore Product Categories', '瀏覽產品類別', '浏览产品品类'),
   seePartners: t('Ways to Work Together', '了解合作方式', '了解合作方式'),
   process: t('How We Work Together', '合作流程', '合作流程'),
   partnerships: t('Let’s Grow Together.', '攜手成長。', '携手成长。'),
@@ -48,9 +50,10 @@ const labels = {
 
 const home = {
   eyebrow: t('Hong Kong · International Trade', '香港 · 國際貿易', '香港 · 国际贸易'),
-  intro: t('LELEAP is a Hong Kong-based international trading company connecting buyers, manufacturers and brands through global sourcing, product development and distribution.',
-    '樂樂成是一家立足香港的國際貿易公司，透過全球採購、產品開發及品牌分銷，連繫國際買家、製造商與品牌夥伴。',
-    '乐乐成是一家立足香港的国际贸易公司，通过全球采购、产品开发及品牌分销，连接国际买家、制造商与品牌合作伙伴。'),
+  services: t('Global Sourcing, Product Development & Brand Distribution', '全球採購、產品開發與品牌分銷', '全球采购、产品开发与品牌分销'),
+  intro: t('Based in Hong Kong, LELEAP connects international buyers with manufacturers and helps brands reach new markets.',
+    '樂樂成立足香港，協助海外買家物色製造商，並與品牌夥伴開拓新市場。',
+    '乐乐成立足香港，帮助国际买家寻找制造商，协助品牌开拓新市场。'),
   partner: t('Partner With Us', '與我們合作', '与我们合作'),
   imageTitle: t('Modern Living', '現代生活', '现代生活'),
   image: t('Innovative consumer products, smart devices and home essentials in a contemporary living space.',
@@ -259,6 +262,7 @@ const industries = [
 const partnerships = [
   {
     type: 'sourcing', name: t('For Buyers', '採購商合作', '采购商合作'),
+    shortcut: t('Buyers', '我是採購商', '我是采购商'),
     intro: t('Tell us what you need, whether you are looking for products, suppliers, custom designs or help with international sourcing.',
       '如需物色產品或供應商、訂製產品，或尋求國際採購支援，歡迎告訴我們您的需要。',
       '如需寻找商品或供应商、定制产品，或寻求国际采购支持，欢迎告诉我们您的需求。'),
@@ -273,6 +277,7 @@ const partnerships = [
   },
   {
     type: 'supplier', name: t('For Manufacturers & Suppliers', '製造商及供應商合作', '制造商及供应商合作'),
+    shortcut: t('Suppliers', '我是供應商', '我是供应商'),
     intro: t('We welcome introductions from manufacturers, factories and suppliers with innovative, well-made products.',
       '歡迎製造商、工廠及供應商介紹優質創新產品，探討合作機會。',
       '欢迎制造商、工厂及供应商介绍优质创新产品，探讨合作机会。'),
@@ -287,6 +292,7 @@ const partnerships = [
   },
   {
     type: 'brand', name: t('For Brands', '品牌合作', '品牌合作'),
+    shortcut: t('Brands', '我是品牌方', '我是品牌方'),
     intro: t('We invite brands interested in Hong Kong, Asia and other international markets to discuss potential partnerships.',
       '歡迎有意開拓香港、亞洲及其他國際市場的品牌與我們洽談合作。',
       '欢迎希望拓展香港、亚洲及其他国际市场的品牌与我们洽谈合作。'),
@@ -334,7 +340,7 @@ const faq = [
 const enquiryTypes = {
   trading: t('International Trade Enquiry', '國際貿易查詢', '国际贸易咨询'),
   sourcing: t('Product Sourcing', '產品採購', '产品采购'),
-  purchasing: t('Purchasing Enquiry', '採購查詢', '采购咨询'),
+  purchasing: t('Request a Quote', '已有產品，索取報價', '已有产品，想询价'),
   supplier: t('Supplier Cooperation', '供應商合作', '供应商合作'),
   brand: t('Brand Partnership', '品牌合作', '品牌合作'),
   oem: 'OEM / ODM',
@@ -349,7 +355,10 @@ const formText = {
   country: t('Country / Region', '國家或地區', '国家或地区'),
   phone: t('Phone / WhatsApp', '電話或 WhatsApp', '电话或 WhatsApp'),
   type: t('Enquiry Type', '查詢類別', '咨询类型'),
-  category: t('Product Category', '產品類別', '商品分类'),
+  category: t('Product Category', '產品類別', '产品品类'),
+  optional: t('Additional details (optional)', '補充資料（選填）', '补充信息（选填）'),
+  clear: t('Clear draft', '清除草稿', '清空草稿'),
+  confirmClear: t('Clear the details in this enquiry?', '確定清除本次查詢填寫的內容？', '确定清空这次询盘填写的内容？'),
   other: t('Other', '其他', '其他'),
   select: t('Please select', '請選擇', '请选择'),
   quantity: t('Estimated Quantity (optional)', '預計採購數量（選填）', '预计采购数量（选填）'),
@@ -371,9 +380,9 @@ const enquiryHints = {
   sourcing: t('Describe the product, key specifications and any sample or delivery requirements.',
     '請簡介所需產品、主要規格，以及對樣辦或交貨期的要求。',
     '请介绍所需产品、主要规格，以及对样品或交期的要求。'),
-  purchasing: t('Tell us which products you are interested in and what you would like to know before purchasing.',
-    '請列明有意採購的產品，以及希望在採購前了解的事項。',
-    '请列出有意采购的产品，以及希望在采购前了解的事项。'),
+  purchasing: t('Which product would you like a quote for? Include the model, quantity and destination if known.',
+    '請列明需要報價的產品，如已知型號、數量和目的地，請一併提供。',
+    '请说明需要报价的产品，如果知道型号、数量和目的地，也请一并提供。'),
   supplier: t('Introduce your company, what sets your products apart and how you would like to work together.',
     '請簡介貴公司、產品特色及期望的合作方式。', '请简要介绍贵公司、产品特色及期望的合作方式。'),
   brand: t('Introduce your brand and describe the representation or distribution arrangements you have in mind.',
