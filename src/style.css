@@ -208,6 +208,12 @@ form summary, .clear-draft { color: var(--blue); font-size: 15px; }
 .optional-fields { padding-bottom: 16px; }
 .clear-draft { margin-left: 16px; min-height: 44px; }
 .clear-draft:hover { text-decoration: underline; }
+.draft-conflict {
+  width: min(460px, 90vw); padding: clamp(18px, 4vw, 28px); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 6px;
+}
+.draft-conflict::backdrop { background: rgb(20 36 59 / 36%); }
+.draft-conflict .actions { justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .full { grid-column: 1/-1; }
 form h2 { font-size: 24px; margin-bottom: 4px; }
 #preview-note, #message-hint { margin-top: 4px; font-size: 14px; line-height: 1.5; }
@@ -215,6 +221,8 @@ form h2 { font-size: 24px; margin-bottom: 4px; }
 label { font-size: 14px; font-weight: 570; }
 input, select, textarea { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; min-height: 43px;
   background: white; border-radius: 3px; border: 1px solid #bac5d1; font-size: 16px; font-weight: 400; }
+/* WebKit can ignore min-height on native selects. Match the adjacent text input. */
+select { height: 44px; }
 textarea { resize: vertical; }
 /* Keep the live region mounted and give it space only when it has a message. */
 [role=status]:not(:empty) { padding: 12px; margin-top: 12px; background: var(--paper); color: var(--blue); }

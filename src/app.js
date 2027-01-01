@@ -248,7 +248,7 @@
     const interestField = features.productCategories
       ? select('category', { ...Object.fromEntries(industries.map(item => [item.id, item.name])), other: formText.other })
       : input('productInterest', 'text', 'off', formText.interestPlaceholder);
-    return `<form aria-labelledby="enquiry-title" aria-describedby="preview-note">
+    return `<form method="post" aria-labelledby="enquiry-title" aria-describedby="preview-note">
       <div class="full">
         <h2 id="enquiry-title">${tr(formText.title)}</h2>
         <p id="preview-note">${tr(formText.preview)}
@@ -361,14 +361,42 @@
     form.querySelector('details').open = draft?.expanded ?? false;
     form.querySelector('[role=status]').textContent = '';
     updateEnquiry(form);
-    form.querySelectorAll('[required]').forEach(validateField);
+    form.querySelectorAll('[required]').forEach(field => {
+      field.removeAttribute('aria-invalid');
+      validateField(field);
+    });
+  }
+
+  function confirmDraft(form, name, option) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'draft-conflict';
+    dialog.setAttribute('aria-labelledby', 'draft-title');
+    dialog.setAttribute('aria-describedby', 'draft-note');
+    dialog.innerHTML = `<h2 id="draft-title">${escapeHtml(option)}</h2>
+      <p id="draft-note">${tr(name === 'type' ? formText.draftType : formText.draftCategory)}</p>
+      <div class="actions">
+        <button type="button" class="button outline" value="cancel" autofocus>${tr(formText.keepEditing)}</button>
+        <button type="button" class="button" value="open">${tr(formText.openDraft)}</button>
+      </div>`;
+    form.append(dialog);
+    dialog.addEventListener('click', event => {
+      if (event.target.matches('button')) dialog.close(event.target.value);
+    });
+    return new Promise(resolve => {
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        resolve(dialog.returnValue === 'open');
+      }, { once: true });
+      dialog.showModal();
+    });
   }
 
   function bindDraft(form) {
     restoreDraft(form);
     let previous = selectionOf(form);
-    form.addEventListener('change', event => {
-      if (!event.target.matches('select')) return;
+    form.addEventListener('change', async event => {
+      const field = event.target;
+      if (!field.matches('select')) return;
       // The controls still hold the previous enquiry's details until the new one is restored.
       rememberDraft(form, previous);
       const next = selectionOf(form);
@@ -377,9 +405,18 @@
       const previousKey = draftKey(previous);
       const nextKey = draftKey(next);
       const hasText = key => Object.values(drafts.get(key)?.values ?? {}).some(Boolean);
-      if (!previous[event.target.name] && hasText(previousKey) && !hasText(nextKey)) {
-        drafts.set(nextKey, drafts.get(previousKey));
-        drafts.delete(previousKey);
+      if (!previous[field.name] && hasText(previousKey)) {
+        if (hasText(nextKey)) {
+          // Leave the original selection and both drafts intact until the user confirms.
+          const option = field.selectedOptions[0].textContent;
+          field.value = previous[field.name];
+          const openSaved = await confirmDraft(form, field.name, option);
+          if (!openSaved || !form.isConnected) return;
+          field.value = next[field.name];
+        } else {
+          drafts.set(nextKey, drafts.get(previousKey));
+          drafts.delete(previousKey);
+        }
       }
       previous = next;
       restoreDraft(form);
@@ -406,11 +443,11 @@
   }
 
   function validateField(field) {
-    field.removeAttribute('aria-invalid');
     let error = '';
     if (!field.value.trim()) error = text(field.name === 'type' ? formText.chooseType : formText.missing);
     else if (field.validity.typeMismatch) error = text(formText.invalidEmail);
     field.setCustomValidity(error);
+    if (field.validity.valid) field.removeAttribute('aria-invalid');
   }
 
   // Replace this prototype adapter when a delivery service is configured.
@@ -448,7 +485,12 @@
     language = code;
     try { localStorage.setItem('leleap-language', code); } catch { /* Session only. */ }
     const form = app.querySelector('form');
+    const reported = [...app.querySelectorAll('form [aria-invalid="true"]')].map(field => field.name);
     render(form && selectionOf(form));
+    for (const name of reported) {
+      const field = app.querySelector('form').elements.namedItem(name);
+      if (!field.validity.valid) field.setAttribute('aria-invalid', 'true');
+    }
     if (noticeVisible) app.querySelector('[role=status]').textContent = text(formText.notice);
     if (menuOpen) setMenu(true);
     app.querySelectorAll('details').forEach((el, i) => { el.open = expanded[i]; });
@@ -498,6 +540,8 @@
     event.target.setAttribute('aria-invalid', 'true');
   }, true);
   app.addEventListener('input', event => {
+    // Select changes are validated by restoreDraft only once the choice is accepted.
+    if (event.target.matches('select')) return;
     if (event.target.required) validateField(event.target);
     if (event.target.form) event.target.form.querySelector('[role=status]').textContent = '';
   });
