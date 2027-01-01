@@ -8,7 +8,8 @@
 - 图片放入 `src/assets/` 后，将对应 `image.src` 填为相对根目录的路径，例如 `src/assets/home.webp`，并更新三语 `alt`。支持 `16:9`、`4:3`、`1:1`，空路径或加载失败显示文字占位。
 - 在 `company.contacts` 中填写 `value`。邮箱、电话和 WhatsApp 根据 `type` 自动生成链接，电话号码请含国际区号。地址使用纯文字或三语文案。
 - `company.logo` 指向两份独立的透明 SVG。英文及香港繁体使用 `leleap-hk.svg`，简体使用 `leleap-cn.svg`。`favicon.svg` 仅含图标，原图 `leleap.jpg` 留作参考，网页不再加载它。
-- `src/app.js` 管理页面、跳转和表单，`src/style.css` 管理布局。草稿只保留在当前文档，按咨询类型和品类区分，基础联系信息共用。刷新清空草稿，原型不会发送询盘。
+- 在 `src/content.js` 的 `features` 中，`productCategories: false` 关闭品类展示，旧品类链接转到 `#/services`。改为 `true` 并刷新即可恢复品类导航、商品页面和询盘联动。开关只控制展示，源代码仍包含品类数据。
+- `src/app.js` 管理页面、跳转和表单，`src/style.css` 管理布局。品类关闭时，选填的产品或业务领域随咨询类型分别保留。开启后，草稿按咨询类型和品类区分。基础联系信息共用，草稿仅存于当前文档，刷新即清空。原型不会发送询盘。
 
 ## 上线前
 

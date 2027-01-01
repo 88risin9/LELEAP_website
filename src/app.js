@@ -2,12 +2,13 @@
   'use strict';
 
   const {
-    company, navigation, labels, home, about, services, industries, partnerships,
+    features, company, navigation, labels, home, about, services, industries, partnerships,
     processSteps, faq, enquiryTypes, formText, enquiryHints, privacy
   } = window.LELEAP_CONTENT;
   const app = document.getElementById('app');
   const languages = { en: 'EN', 'zh-HK': '繁', 'zh-CN': '简' };
   const sections = { about, services, industries };
+  const menuItems = Object.entries(navigation).filter(([key]) => features.productCategories || key !== 'industries');
   let language = 'en';
   try {
     const saved = localStorage.getItem('leleap-language');
@@ -29,9 +30,19 @@
     : '';
 
   // Hash routes work over file:// without a server or rewrite rules.
+  function replaceRoute(path) {
+    const hash = '#/' + path;
+    try { history.replaceState(null, '', hash); }
+    catch { location.replace(hash); }
+  }
+
   function getRoute() {
     const [path, query] = location.hash.slice(1).split('?');
     const [section, child] = path.split('/').filter(Boolean);
+    if (!features.productCategories && section === 'industries') {
+      replaceRoute('services');
+      return { page: 'services', item: services[0], params: new URLSearchParams() };
+    }
     const page = section === 'privacy' || Object.hasOwn(navigation, section) ? section : 'home';
     const entries = sections[page];
     const item = entries?.find(entry => entry.id === child) || entries?.[0];
@@ -54,17 +65,21 @@
     if (['industries', 'contact', 'privacy'].includes(page)) type = params.get('type');
     if (page === 'partnerships') type = partnerships.find(entry => entry.type === params.get('partner'))?.type;
     if (Object.hasOwn(enquiryTypes, type)) query.set('type', type);
-    const categoryQuery = query.has('type') ? '?' + query : '';
-    const category = page === 'industries' ? item.id : ['contact', 'privacy'].includes(page) && params.get('category');
-    if (category === 'other' || industries.some(entry => entry.id === category)) {
-      query.set('category', category);
+    const paths = {};
+    if (features.productCategories) {
+      paths.categoryQuery = query.has('type') ? '?' + query : '';
+      paths.industries = 'industries' + paths.categoryQuery;
+      const category = page === 'industries' ? item.id : ['contact', 'privacy'].includes(page) && params.get('category');
+      if (category === 'other' || industries.some(entry => entry.id === category)) {
+        query.set('category', category);
+      }
     }
     const search = query.toString() ? '?' + query : '';
-    return { categoryQuery, industries: 'industries' + categoryQuery, contact: 'contact' + search, privacy: 'privacy' + search };
+    return { ...paths, contact: 'contact' + search, privacy: 'privacy' + search };
   }
 
   function Header(page, paths) {
-    const links = Object.entries(navigation).map(([key, text]) =>
+    const links = menuItems.map(([key, text]) =>
       `<a href="#/${escapeHtml(key === 'home' ? '' : paths[key] || key)}"${current(page === key)}>${tr(text)}</a>`
     ).join('');
     return `<a href="#main-content" class="skip-link">${tr(labels.skip)}</a>
@@ -84,7 +99,7 @@
       <span>${tr(company.location)}</span>
       <nav aria-label="${tr(labels.footer)}">
         <a href="#/services">${tr(navigation.services)}</a>
-        <a href="#/${escapeHtml(paths.industries)}">${tr(navigation.industries)}</a>
+        ${paths.industries ? `<a href="#/${escapeHtml(paths.industries)}">${tr(navigation.industries)}</a>` : ''}
         <a href="#/partnerships">${tr(navigation.partnerships)}</a>
         <a href="#/${escapeHtml(paths.contact)}">${tr(navigation.contact)}</a>
         <a href="#/${escapeHtml(paths.privacy)}"${current(page === 'privacy')}>${tr(privacy.title)}</a>
@@ -218,25 +233,28 @@
   }
 
   function ContactForm(params, paths) {
-    const categories = Object.fromEntries(industries.map(item => [item.id, item.name]));
-    categories.other = formText.other;
     const required = ['type', 'fullName', 'email', 'message'];
     const caption = name => tr(formText[name]) + (required.includes(name)
       ? ' <span class="required" aria-hidden="true">*</span>' : '');
-    const input = (name, type = 'text', autocomplete = 'off') =>
-      `<label>${caption(name)}<input name="${name}" type="${type}" autocomplete="${autocomplete}"${required.includes(name) ? ' required' : ''}></label>`;
+    const input = (name, type = 'text', autocomplete = 'off', placeholder) => {
+      const hint = placeholder ? ` placeholder="${tr(placeholder)}"` : '';
+      return `<label>${caption(name)}<input name="${name}" type="${type}" autocomplete="${autocomplete}"${hint}${required.includes(name) ? ' required' : ''}></label>`;
+    };
     const select = (name, choices) => `<label>${caption(name)}
       <select name="${name}"${required.includes(name) ? ' required' : ''}><option value="">${tr(formText.select)}</option>
       ${Object.entries(choices).map(([key, text]) =>
         `<option value="${escapeHtml(key)}"${params.get(name) === key ? ' selected' : ''}>${tr(text)}</option>`
       ).join('')}</select></label>`;
+    const interestField = features.productCategories
+      ? select('category', { ...Object.fromEntries(industries.map(item => [item.id, item.name])), other: formText.other })
+      : input('productInterest', 'text', 'off', formText.interestPlaceholder);
     return `<form aria-labelledby="enquiry-title" aria-describedby="preview-note">
       <div class="full">
         <h2 id="enquiry-title">${tr(formText.title)}</h2>
         <p id="preview-note">${tr(formText.preview)}
           <span class="required">* ${tr(formText.required)}</span></p>
       </div>
-      ${select('type', enquiryTypes)}${select('category', categories)}
+      ${select('type', enquiryTypes)}${interestField}
       ${input('fullName', 'text', 'name')}${input('email', 'email', 'email')}
       <div class="full">
         <label for="message">${caption('message')}</label>
@@ -318,11 +336,12 @@
   const drafts = new Map();
   const sharedFields = ['fullName', 'email', 'company', 'phone', 'country'];
   const shared = {};
-  const selectionOf = form => ({
-    type: form.elements.namedItem('type').value,
-    category: form.elements.namedItem('category').value
-  });
-  const draftKey = ({ type, category }) => type + '/' + category;
+  function selectionOf(form) {
+    const selection = { type: form.elements.namedItem('type').value };
+    if (features.productCategories) selection.category = form.elements.namedItem('category').value;
+    return selection;
+  }
+  const draftKey = ({ type, category }) => features.productCategories ? type + '/' + category : type;
 
   function rememberDraft(form, selection = selectionOf(form)) {
     const values = {};
@@ -354,10 +373,13 @@
       rememberDraft(form, previous);
       const next = selectionOf(form);
       const open = form.querySelector('details').open;
-      // Completing an initially blank selection should keep text already entered.
-      if (!previous[event.target.name] && !drafts.has(draftKey(next))) {
-        drafts.set(draftKey(next), drafts.get(draftKey(previous)));
-        drafts.delete(draftKey(previous));
+      // Visiting a selection can save an empty draft. Only actual enquiry text takes precedence.
+      const previousKey = draftKey(previous);
+      const nextKey = draftKey(next);
+      const hasText = key => Object.values(drafts.get(key)?.values ?? {}).some(Boolean);
+      if (!previous[event.target.name] && hasText(previousKey) && !hasText(nextKey)) {
+        drafts.set(nextKey, drafts.get(previousKey));
+        drafts.delete(previousKey);
       }
       previous = next;
       restoreDraft(form);
@@ -366,12 +388,12 @@
       // Only public filter identifiers go into the URL, never form text.
       const paths = enquiryPaths({ page: 'contact', params: new URLSearchParams(next) });
       for (const section of ['contact', 'industries', 'privacy']) {
+        if (!paths[section]) continue;
         app.querySelectorAll(`a[href^="#/${section}"]`).forEach(link => {
           link.href = '#/' + paths[section];
         });
       }
-      try { history.replaceState(null, '', '#/' + paths.contact); }
-      catch { /* Some browsers restrict history changes on local files. */ }
+      replaceRoute(paths.contact);
     });
   }
 
@@ -403,6 +425,9 @@
     if (selection && route.page === 'contact') route.params = new URLSearchParams(selection);
     const { page, item, params } = route;
     const paths = enquiryPaths(route);
+    if (!features.productCategories && ['contact', 'privacy'].includes(page) && params.has('category')) {
+      replaceRoute(paths[page]);
+    }
     const views = {
       home: Home, about: () => AboutContent(item), services: () => ServiceContent(item, paths),
       industries: () => IndustryContent(item, paths), partnerships: () => PartnershipContent(params),

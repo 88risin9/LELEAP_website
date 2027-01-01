@@ -5,6 +5,11 @@ window.LELEAP_CONTENT = (() => {
   // 文案顺序始终为英文、香港繁体、简体。联系方式留空时显示占位文字。
   const t = (en, hk, cn) => ({ en, 'zh-HK': hk, 'zh-CN': cn });
 
+  // 仅控制公开展示。改为 true 并刷新页面可恢复品类导航、展示和询盘联动。
+  const features = {
+    productCategories: false
+  };
+
   const company = {
     brand: 'LELEAP',
     name: t('[Registered name to be confirmed]', '樂樂成有限公司', '乐乐成有限公司'),
@@ -21,7 +26,7 @@ window.LELEAP_CONTENT = (() => {
 
   const navigation = {
     home: t('Home', '首頁', '首页'),
-    services: t('Services', '業務服務', '业务服务'),
+    services: t('Our Business', '我們的業務', '我们的业务'),
     industries: t('Product Categories', '產品類別', '产品品类'),
     partnerships: t('Partnerships', '商務合作', '商务合作'),
     about: t('About Us', '關於我們', '关于我们'),
@@ -39,13 +44,13 @@ window.LELEAP_CONTENT = (() => {
     placeholder: t('Image placeholder', '圖片佔位', '图片占位'),
     about: t('About LELEAP', '關於 LELEAP', '关于 LELEAP'),
     moreAbout: t('Our Story & Values', '故事與理念', '故事与理念'),
-    services: t('Our Services', '業務服務', '业务服务'),
-    serviceIntro: t('Trade Solutions for a Connected World.', '連繫全球市場的貿易方案。', '连接全球市场的贸易方案。'),
-    scope: t('Scope of services', '服務範圍', '服务范围'),
+    services: navigation.services,
+    serviceIntro: t('Explore opportunities for international trade and cooperation.', '探索國際貿易及商務合作機遇。', '探索国际贸易与商务合作机会。'),
+    scope: t('Areas for discussion', '可洽談的範疇', '可洽谈的方向'),
     scenario: t('When to get in touch', '適用情況', '适用场景'),
     industries: navigation.industries,
     focusIntro: t('Products for a Better Everyday.', '讓日常生活更美好的產品。', '让日常生活更美好的产品。'),
-    seeServices: t('Explore Our Services', '了解我們的業務', '了解我们的业务'),
+    seeServices: t('Explore Our Business', '了解我們的業務', '了解我们的业务'),
     seeFocus: t('Explore Product Categories', '瀏覽產品類別', '浏览产品品类'),
     seePartners: t('Ways to Work Together', '了解合作方式', '了解合作方式'),
     process: t('How We Work Together', '合作流程', '合作流程'),
@@ -57,35 +62,38 @@ window.LELEAP_CONTENT = (() => {
 
   const home = {
     eyebrow: t('Hong Kong · International Trade', '香港 · 國際貿易', '香港 · 国际贸易'),
-    services: t('Global Sourcing, Product Development & Brand Distribution', '全球採購、產品開發與品牌分銷', '全球采购、产品开发与品牌分销'),
-    intro: t('Based in Hong Kong, LELEAP connects international buyers with manufacturers and helps brands reach new markets.',
-      '樂樂成立足香港，協助海外買家物色製造商，並與品牌夥伴開拓新市場。',
-      '乐乐成立足香港，帮助国际买家寻找制造商，协助品牌开拓新市场。'),
+    services: t('International Trade, Global Sourcing & Brand Partnerships', '國際貿易、全球採購與品牌合作', '国际贸易、全球采购与品牌合作'),
+    intro: t('Based in Hong Kong, LELEAP is an international trading company exploring business opportunities with buyers, manufacturers, suppliers and brands across markets.',
+      '樂樂成有限公司是一家立足香港的國際貿易公司，致力與各地買家、製造商、供應商及品牌夥伴共同探索商業機遇。',
+      '乐乐成有限公司是一家立足香港的国际贸易公司，致力于与各地采购商、制造商、供应商及品牌伙伴共同探索商业机会。'),
     partner: t('Partner With Us', '與我們合作', '与我们合作'),
     image: {
       src: '', ratio: '4:3',
-      title: t('Modern Living', '現代生活', '现代生活'),
-      alt: t('Innovative consumer products, smart devices and home essentials in a contemporary living space.',
-        '在現代家居空間中展示創新消費品、智能裝置及優質家居用品。',
-        '在现代家居空间中展示创新消费品、智能设备及品质家居用品。')
+      title: t('International Trade', '國際貿易', '国际贸易'),
+      alt: t('Hong Kong’s skyline, waterfront offices and international container port, with cargo ships carrying goods across borders.',
+        '香港天際線、海旁商廈與國際貨櫃碼頭，往來貨輪展現跨境貿易的日常。',
+        '香港城市天际线、滨海商务区与国际集装箱港口，展现货轮往来的跨境贸易场景。')
     }
   };
+
+  const businessLink = { path: 'services', label: labels.seeServices };
+  const categoryLink = { path: 'industries', label: labels.seeFocus };
 
   const about = [
     {
       id: 'company', name: t('Company Profile', '公司簡介', '公司介绍'),
-      related: { path: 'services', label: labels.seeServices },
+      related: businessLink,
       title: t('From Hong Kong to Global Markets.', '立足香港，走向世界。', '立足香港，走向世界。'),
       paragraphs: [
-        t('LELEAP is a Hong Kong-based international trading company focused on innovative consumer products, smart living and global sourcing.',
-          '樂樂成有限公司是一家立足香港的國際貿易公司，專注於創新消費品、智能生活及環球採購。',
-          '乐乐成有限公司是一家立足香港的国际贸易公司，专注于创新消费品、智能生活及全球采购。'),
-        t('We aim to connect manufacturers, brands and international buyers by simplifying the way products are sourced, developed and distributed.',
-          '我們希望簡化產品採購、開發及分銷流程，促進製造商、品牌與海外買家之間的合作。',
-          '我们希望简化产品采购、开发和分销流程，促进制造商、品牌与国际买家之间的合作。'),
-        t('Our goal is to build lasting partnerships through transparency, quality and shared growth.',
-          '我們重視坦誠溝通與產品質素，期望與合作夥伴建立長久關係，共同成長。',
-          '我们重视透明沟通和产品品质，希望与合作伙伴建立长久关系，共同成长。')
+        t('LELEAP is an international trading company based in Hong Kong. Our business interests include international trade, global sourcing, product development and brand partnerships.',
+          '樂樂成有限公司是一家立足香港的國際貿易公司，業務發展方向涵蓋國際貿易、全球採購、產品開發及品牌合作。',
+          '乐乐成有限公司是一家立足香港的国际贸易公司，业务发展方向涵盖国际贸易、全球采购、产品开发及品牌合作。'),
+        t('We seek to bring buyers, manufacturers, suppliers and brands together to explore opportunities across markets.',
+          '我們致力促進買家、製造商、供應商及品牌夥伴之間的合作，共同探索不同市場的商業機遇。',
+          '我们致力于促进采购商、制造商、供应商及品牌伙伴之间的合作，共同探索不同市场的商业机会。'),
+        t('We value integrity, clear communication and long-term cooperation, and aim to build lasting relationships with our business partners.',
+          '我們重視誠信、清晰溝通及長遠合作，期望與商業夥伴建立持久的合作關係。',
+          '我们重视诚信、清晰沟通与长期合作，希望与商业伙伴建立持久的合作关系。')
       ],
       image: {
         src: '', ratio: '16:9',
@@ -96,29 +104,29 @@ window.LELEAP_CONTENT = (() => {
     },
     {
       id: 'story', name: t('Brand Story', '品牌故事', '品牌故事'),
-      related: { path: 'industries', label: labels.seeFocus },
+      related: features.productCategories ? categoryLink : businessLink,
       title: t('The Meaning Behind LELEAP.', 'LELEAP 的名字由來。', 'LELEAP 的名字由来。'),
       items: [
         ['LE', t('“LE” reflects the joy of everyday life and a positive outlook.', '「樂」代表快樂、美好生活與積極的態度。', '“乐”代表快乐、美好生活与积极的态度。')],
         ['LEAP', t('“LEAP” means taking a step forward, crossing boundaries and making progress.', '象徵飛躍、突破界限與持續進步。', '象征飞跃、突破界限与持续进步。')]
       ],
       paragraphs: [
-        t('Through international trade and collaboration, we want to bring thoughtful, innovative products to people in different markets and make everyday life a little better.',
-          '我們希望透過國際貿易與商業合作，讓各地消費者接觸到優質創新產品，為美好生活帶來更多可能。',
-          '我们希望通过国际贸易与商业合作，让各地消费者接触到优质创新产品，为美好生活带来更多可能。'),
+        t('Through international trade, we hope to work with partners across markets to make everyday life a little better.',
+          '我們希望透過國際貿易，與各地商業夥伴攜手，為美好生活帶來更多可能。',
+          '我们希望通过国际贸易，与各地商业伙伴携手，让生活更美好。'),
         t(company.slogan.en.replace('\n', ' '), company.slogan['zh-HK'].replace('\n', ''), company.slogan['zh-CN'].replace('\n', ''))
       ],
       image: {
         src: '', ratio: '16:9',
-        alt: t('People using innovative products in a modern home as part of their daily routines.', '在現代家居生活中，人們使用創新產品的日常片段。', '在现代家居生活中，人们使用创新产品的日常场景。')
+        alt: t('Business partners discussing local market needs and product ideas.', '各地商業夥伴交流市場需要及產品構思。', '各地商业伙伴讨论市场需求和产品构想。')
       }
     },
     {
       id: 'vision', name: t('Vision & Mission', '願景與使命', '愿景与使命'),
       related: { path: 'about/values', label: t('Discover Our Values', '了解核心價值觀', '了解核心价值观') },
       items: [
-        [t('Vision', '願景', '愿景'), t('To become a trusted bridge between innovative products and global markets.', '成為連繫創新產品與全球市場、值得信賴的橋樑。', '成为连接创新产品与全球市场、值得信赖的桥梁。')],
-        [t('Mission', '使命', '使命'), t('To connect businesses with thoughtfully selected products and collaborative trade solutions that improve everyday life.', '與企業攜手挑選合適產品，制定貿易方案，改善日常生活。', '与企业携手挑选合适的产品，制定贸易方案，改善日常生活。')]
+        [t('Vision', '願景', '愿景'), t('To become a trusted trading partner for businesses across markets.', '成為各地企業信賴的貿易夥伴。', '成为各地企业值得信赖的贸易伙伴。')],
+        [t('Mission', '使命', '使命'), t('To bring buyers and suppliers together to explore trade opportunities that meet their needs.', '促進買家與供應商交流，發掘切合雙方需要的貿易機會。', '促进采购商与供应商交流，寻找符合双方需求的贸易机会。')]
       ],
       image: {
         src: '', ratio: '16:9',
@@ -142,12 +150,12 @@ window.LELEAP_CONTENT = (() => {
       items: [
         [t('Based in Hong Kong', '立足香港', '立足香港'),
           t('From Hong Kong, we look at how a product fits its intended market, from local preferences to distribution options.',
-            '我們立足香港，從各地消費習慣及分銷渠道出發，探討產品是否適合目標市場。',
-            '我们立足香港，从各地消费习惯和分销渠道出发，探讨产品是否适合目标市场。')],
-        [t('Products for Everyday Life', '關注日常所需', '关注日常所需'),
-          t('We look for practical improvements to everyday tasks, from organising a small kitchen to caring for a pet.',
-            '從小廚房的收納到照顧寵物，我們關注創新產品如何解決日常難題。',
-            '从小厨房的收纳到照顾宠物，我们关注创新产品如何解决日常难题。')],
+            '我們立足香港，從各地市場需要及分銷渠道出發，探討產品是否適合目標市場。',
+            '我们立足香港，结合各地市场需求和分销渠道，探讨产品是否适合目标市场。')],
+        [t('Understanding Product Value', '了解產品價值', '关注产品价值'),
+          t('We ask what buyers need and what suppliers can offer to see where working together could benefit both.',
+            '我們了解買家的需要及供應商的產品特色，從中發掘互惠的合作機會。',
+            '我们从采购需求和供应商的产品特点出发，寻找能为双方带来价值的合作机会。')],
         [t('Flexible Ways to Work Together', '靈活的合作方式', '灵活的合作方式'),
           t('A conversation can start with a sourcing brief, a sample to refine or a brand looking for a new market.',
             '一份採購需求、一件有待改良的樣辦，或一個有意開拓新市場的品牌，都可以是合作的起點。',
@@ -162,12 +170,12 @@ window.LELEAP_CONTENT = (() => {
 
   const services = [
     {
-      id: 'trading', type: 'trading', name: t('International Trading', '國際貿易', '国际贸易'),
+      id: 'trading', type: 'trading', name: t('International Trade', '國際貿易', '国际贸易'),
       scenario: t('You have a product in mind and want to discuss cross-border transactions, import procedures or shipping.',
         '您已選定產品，想了解跨境交易、進出口手續或貨運安排。', '您已选定产品，想了解跨境交易、进出口手续或运输安排。'),
       action: t('Discuss International Trade', '洽談國際貿易', '洽谈国际贸易'),
       related: { path: 'services/sourcing', label: t('Still Looking for a Product?', '仍在物色產品？', '还在寻找产品？') },
-      intro: t('Supporting international product trading, import and export coordination and cross-border business cooperation.', '支援國際商品貿易、進出口協調及跨境商務合作。', '支持国际商品贸易、进出口协调及跨境商务合作。'),
+      intro: t('We welcome discussions about international trade, import and export arrangements and cross-border cooperation.', '歡迎洽談國際商品貿易、進出口安排及跨境商務合作。', '欢迎洽谈国际商品贸易、进出口安排和跨境商务合作。'),
       scope: [
         t('Import & Export Coordination', '進出口協調', '进出口协调'),
         t('International Product Trading', '國際商品貿易', '国际商品贸易'),
@@ -184,8 +192,9 @@ window.LELEAP_CONTENT = (() => {
       scenario: t('You need to find a product or supplier, compare quotes or review samples before deciding what to buy.',
         '您想物色產品或供應商，並在採購前比較報價或查看樣辦。', '您想寻找产品或供应商，并在采购前比较报价或查看样品。'),
       action: t('Discuss Sourcing Needs', '洽談採購需求', '洽谈采购需求'),
-      related: { path: 'industries', label: labels.seeFocus },
-      intro: t('Helping businesses explore suitable products, suppliers and international sourcing opportunities.', '協助企業物色合適的產品及供應商，探索海外採購機會。', '帮助企业寻找合适的产品及供应商，探索国际采购机会。'),
+      related: features.productCategories ? categoryLink
+        : { path: 'partnerships?partner=sourcing', label: t('For Buyers', '了解採購商合作', '了解采购商合作') },
+      intro: t('We welcome enquiries from buyers exploring products, suppliers and sourcing options across markets.', '歡迎買家與我們探討不同市場的產品、供應商及採購方案。', '欢迎采购商与我们探讨不同市场的产品、供应商和采购方案。'),
       scope: [
         t('Product Research', '產品研究', '产品调研'),
         t('Supplier Identification', '物色供應商', '供应商筛选'),
@@ -203,7 +212,8 @@ window.LELEAP_CONTENT = (() => {
       scenario: t('You want to adapt an existing design, develop a private label product or customise packaging.',
         '您想改良現有設計、開發自有品牌產品，或訂製包裝。', '您希望改进现有设计、开发自有品牌产品，或定制包装。'),
       action: t('Enquire About OEM / ODM', '查詢 OEM / ODM 合作', '咨询 OEM / ODM 合作'),
-      related: { path: 'industries', label: labels.seeFocus },
+      related: features.productCategories ? categoryLink
+        : { path: 'partnerships?partner=supplier', label: t('Manufacturing Partnerships', '了解製造商合作', '了解制造商合作') },
       intro: t('Exploring customized product development, private label and manufacturing partnerships.', '探討訂製產品開發、自有品牌及生產合作的可能。', '探索定制产品开发、自有品牌及生产合作的机会。'),
       scope: [
         t('OEM Cooperation', 'OEM 合作', 'OEM 合作'),
@@ -218,9 +228,9 @@ window.LELEAP_CONTENT = (() => {
       }
     },
     {
-      id: 'distribution', type: 'brand', name: t('Brand Distribution', '品牌代理及分銷', '品牌代理及分销'),
-      scenario: t('Your brand is exploring distribution channels in Hong Kong, across Asia or in other international markets.',
-        '您的品牌正考慮在香港、亞洲其他地區或海外市場拓展分銷渠道。', '您的品牌正在探索香港、亚洲其他地区或海外市场的分销渠道。'),
+      id: 'distribution', type: 'brand', name: t('Brand Partnerships & Distribution', '品牌合作與分銷', '品牌合作与分销'),
+      scenario: t('Your brand is looking for a business partner or exploring distribution channels in a new market.',
+        '您的品牌正物色商業夥伴，或考慮在新市場拓展分銷渠道。', '您的品牌正在寻找商业伙伴，或希望在新市场拓展分销渠道。'),
       action: t('Discuss Distribution', '洽談品牌分銷', '洽谈品牌分销'),
       related: { path: 'partnerships?partner=brand', label: t('Explore Brand Partnerships', '了解品牌合作', '了解品牌合作') },
       intro: t('Exploring international brand partnerships, regional distribution and market development opportunities.', '探討國際品牌合作、地區分銷及市場拓展機會。', '探索国际品牌合作、区域分销及市场拓展机会。'),
@@ -390,9 +400,9 @@ window.LELEAP_CONTENT = (() => {
     {
       type: 'brand', name: t('For Brands', '品牌合作', '品牌合作'),
       shortcut: t('Brands', '我是品牌方', '我是品牌方'),
-      intro: t('We invite brands interested in Hong Kong, Asia and other international markets to discuss potential partnerships.',
-        '歡迎有意開拓香港、亞洲及其他國際市場的品牌與我們洽談合作。',
-        '欢迎希望拓展香港、亚洲及其他国际市场的品牌与我们洽谈合作。'),
+      intro: t('We invite brands to discuss potential partnerships, distribution channels and opportunities in new markets.',
+        '歡迎品牌方與我們探討合作模式、分銷渠道及開拓新市場的機會。',
+        '欢迎品牌方与我们探讨合作方式、分销渠道和新市场的发展机会。'),
       scope: [
         t('Brand Distribution', '品牌分銷', '品牌分销'),
         t('Market Development', '市場拓展', '市场拓展'),
@@ -460,6 +470,8 @@ window.LELEAP_CONTENT = (() => {
     phone: t('Phone / WhatsApp', '電話或 WhatsApp', '电话或 WhatsApp'),
     type: t('Enquiry Type', '查詢類別', '咨询类型'),
     category: t('Product Category', '產品類別', '产品品类'),
+    productInterest: t('Product / Area of Interest (Optional)', '產品／感興趣的業務範疇（選填）', '产品／感兴趣的业务领域（选填）'),
+    interestPlaceholder: t('Enter a product name or business area', '請輸入產品名稱或業務範疇', '请输入产品名称或业务领域'),
     optional: t('Additional details (optional)', '補充資料（選填）', '补充信息（选填）'),
     clear: t('Clear draft', '清除草稿', '清空草稿'),
     confirmClear: t('Clear this enquiry and the contact details shared across your drafts?', '確定清除此查詢及各份草稿共用的聯絡資料？', '确定清空本次询盘和各份草稿共用的联系信息？'),
@@ -502,9 +514,13 @@ window.LELEAP_CONTENT = (() => {
       '本聲明只說明此網站原型的運作方式。', '本声明仅说明当前网站原型的运作方式。'),
     items: [
       [t('Enquiry drafts', '查詢草稿', '询盘草稿'),
-        t('Use sample details to try the form. It checks entries in your browser and does not send messages. Contact details are shared across drafts in this tab. Each enquiry type and product category has its own draft.',
-          '請用示例資料試填表格。表格只在瀏覽器內檢查資料，不會發送訊息。同一分頁內的草稿共用聯絡資料，查詢內容按查詢類別及產品類別分開保留。',
-          '请用示例信息试填表单。表单只在浏览器内检查内容，不会发送消息。同一标签页内的草稿共用联系信息，询盘内容按咨询类型和产品品类分别保留。')],
+        features.productCategories
+          ? t('Use sample details to try the form. It checks entries in your browser and does not send messages. Contact details are shared across drafts in this tab. Each enquiry type and product category has its own draft.',
+            '請用示例資料試填表格。表格只在瀏覽器內檢查資料，不會發送訊息。同一分頁內的草稿共用聯絡資料，查詢內容按查詢類別及產品類別分開保留。',
+            '请用示例信息试填表单。表单只在浏览器内检查内容，不会发送消息。同一标签页内的草稿共用联系信息，询盘内容按咨询类型和产品品类分别保留。')
+          : t('Use sample details to try the form. It checks entries in your browser and does not send messages. Drafts in this tab share contact details. Each enquiry type has its own draft, including the product or business area you enter.',
+            '請用示例資料試填表格。表格只在瀏覽器內檢查資料，不會發送訊息。同一分頁內的草稿共用聯絡資料。每個查詢類別各有一份草稿，當中包括您填寫的產品或業務範疇。',
+            '请用示例信息试填表单。表单只在浏览器内检查内容，不会发送消息。同一标签页内的草稿共用联系信息。每种咨询类型单独保留一份草稿，包括您填写的产品或业务领域。')],
       [t('Clearing your details', '清除資料', '清除信息'),
         t('Clear draft removes the current enquiry and shared contact details. Reloading this page or closing the tab clears all drafts held by the website.',
           '「清除草稿」會清除此查詢及共用的聯絡資料。重新載入網頁或關閉分頁，即可清除網站暫存的所有草稿。',
@@ -518,7 +534,7 @@ window.LELEAP_CONTENT = (() => {
   };
 
   return {
-    company, navigation, labels, home, about, services, industries, partnerships,
+    features, company, navigation, labels, home, about, services, industries, partnerships,
     processSteps, faq, enquiryTypes, formText, enquiryHints, privacy
   };
 })();
