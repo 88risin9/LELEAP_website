@@ -255,6 +255,7 @@
           <span class="required">* ${tr(formText.required)}</span></p>
       </div>
       ${select('type', enquiryTypes)}${interestField}
+      <div class="full draft-switch" aria-live="polite" aria-atomic="true"></div>
       ${input('fullName', 'text', 'name')}${input('email', 'email', 'email')}
       <div class="full">
         <label for="message">${caption('message')}</label>
@@ -264,8 +265,8 @@
       <details class="full"><summary>${tr(formText.optional)}</summary>
         <div class="optional-fields">
           ${input('company', 'text', 'organization')}${input('phone', 'tel', 'tel')}
-          ${input('country', 'text', 'country-name')}${input('market')}
-          ${input('products')}${input('brandName')}${input('quantity')}
+          ${input('country', 'text', 'country-name')}
+          ${Object.keys(extraFields).map(name => input(name)).join('')}
         </div>
       </details>
       <div class="full"><button class="button" type="submit">${tr(formText.submit)} ${arrow}</button>
@@ -275,10 +276,10 @@
     </form>`;
   }
 
-  // Keep hidden drafts in the current form, but exclude them from active fields.
+  // With categories off, productInterest already covers the supplier's product range.
   const extraFields = {
     market: ['sourcing', 'purchasing', 'brand', 'oem'],
-    products: ['supplier'],
+    ...(features.productCategories ? { products: ['supplier'] } : {}),
     brandName: ['brand'],
     quantity: ['sourcing', 'purchasing', 'oem']
   };
@@ -342,6 +343,7 @@
     return selection;
   }
   const draftKey = ({ type, category }) => features.productCategories ? type + '/' + category : type;
+  const hasText = key => Object.values(drafts.get(key)?.values ?? {}).some(Boolean);
 
   function rememberDraft(form, selection = selectionOf(form)) {
     const values = {};
@@ -359,6 +361,7 @@
       field.value = shared[field.name] ?? draft?.values[field.name] ?? '';
     }
     form.querySelector('details').open = draft?.expanded ?? false;
+    form.querySelector('.draft-switch').replaceChildren();
     form.querySelector('[role=status]').textContent = '';
     updateEnquiry(form);
     form.querySelectorAll('[required]').forEach(field => {
@@ -377,6 +380,7 @@
       <div class="actions">
         <button type="button" class="button outline" value="cancel" autofocus>${tr(formText.keepEditing)}</button>
         <button type="button" class="button" value="open">${tr(formText.openDraft)}</button>
+        <button type="button" class="button outline" value="replace">${tr(formText.replaceDraft)}</button>
       </div>`;
     form.append(dialog);
     dialog.addEventListener('click', event => {
@@ -385,10 +389,41 @@
     return new Promise(resolve => {
       dialog.addEventListener('close', () => {
         dialog.remove();
-        resolve(dialog.returnValue === 'open');
+        resolve(dialog.returnValue);
       }, { once: true });
       dialog.showModal();
     });
+  }
+
+  function showDraftNotice(form, sourceKey) {
+    const notice = form.querySelector('.draft-switch');
+    const [type, category] = sourceKey.split('/');
+    const categoryOption = category && [...form.elements.namedItem('category').options].find(o => o.value === category);
+    const label = [type && text(enquiryTypes[type]), categoryOption?.textContent].filter(Boolean).join(' / ');
+    const info = document.createElement('span');
+    info.dataset.source = sourceKey;
+    info.textContent = text(formText.draftSaved).replace('{draft}', label);
+    notice.append(info);
+
+    // Copy only fields supported by both enquiries, never the shared contact details.
+    const values = drafts.get(sourceKey).values;
+    const fields = [...form.querySelectorAll('input:enabled, textarea')].filter(field => !sharedFields.includes(field.name));
+    const matching = fields.filter(field => values[field.name]);
+    if (!matching.length || fields.some(field => field.value)) return;
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = text(formText.copyDraft);
+    copy.addEventListener('click', () => {
+      if (fields.some(field => field.value)) return;
+      for (const field of matching) {
+        field.value = values[field.name];
+        const details = field.closest('details');
+        if (details) details.open = true;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      matching[0].focus();
+    });
+    notice.append(copy);
   }
 
   function bindDraft(form) {
@@ -404,22 +439,24 @@
       // Visiting a selection can save an empty draft. Only actual enquiry text takes precedence.
       const previousKey = draftKey(previous);
       const nextKey = draftKey(next);
-      const hasText = key => Object.values(drafts.get(key)?.values ?? {}).some(Boolean);
       if (!previous[field.name] && hasText(previousKey)) {
+        let choice = 'replace';
         if (hasText(nextKey)) {
           // Leave the original selection and both drafts intact until the user confirms.
           const option = field.selectedOptions[0].textContent;
           field.value = previous[field.name];
-          const openSaved = await confirmDraft(form, field.name, option);
-          if (!openSaved || !form.isConnected) return;
+          choice = await confirmDraft(form, field.name, option);
+          if (!form.isConnected || !['open', 'replace'].includes(choice)) return;
           field.value = next[field.name];
-        } else {
+        }
+        if (choice === 'replace') {
           drafts.set(nextKey, drafts.get(previousKey));
           drafts.delete(previousKey);
         }
       }
-      previous = next;
       restoreDraft(form);
+      if (previous[field.name] && hasText(previousKey)) showDraftNotice(form, previousKey);
+      previous = next;
       if (open) form.querySelector('details').open = true;
 
       // Only public filter identifiers go into the URL, never form text.
@@ -485,8 +522,10 @@
     language = code;
     try { localStorage.setItem('leleap-language', code); } catch { /* Session only. */ }
     const form = app.querySelector('form');
+    const source = form?.querySelector('.draft-switch [data-source]')?.dataset.source;
     const reported = [...app.querySelectorAll('form [aria-invalid="true"]')].map(field => field.name);
     render(form && selectionOf(form));
+    if (source) showDraftNotice(app.querySelector('form'), source);
     for (const name of reported) {
       const field = app.querySelector('form').elements.namedItem(name);
       if (!field.validity.valid) field.setAttribute('aria-invalid', 'true');
@@ -543,7 +582,10 @@
     // Select changes are validated by restoreDraft only once the choice is accepted.
     if (event.target.matches('select')) return;
     if (event.target.required) validateField(event.target);
-    if (event.target.form) event.target.form.querySelector('[role=status]').textContent = '';
+    const form = event.target.form;
+    if (!form) return;
+    if (!sharedFields.includes(event.target.name)) form.querySelector('.draft-switch').replaceChildren();
+    form.querySelector('[role=status]').textContent = '';
   });
   app.addEventListener('submit', async event => {
     event.preventDefault();

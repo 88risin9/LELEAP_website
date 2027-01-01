@@ -130,7 +130,7 @@ window.LELEAP_CONTENT = (() => {
       ],
       image: {
         src: '', ratio: '16:9',
-        alt: t('International partners reviewing new products and shipping routes to global markets.', '國際商業夥伴一同研究創新產品及通往各地市場的物流路線。', '国际商业伙伴共同研究创新产品及通往各地市场的物流路线。')
+        alt: t('International partners reviewing product samples and shipping routes to global markets.', '國際商業夥伴一同查看產品樣辦，討論通往各地市場的物流路線。', '国际商业伙伴一起查看产品样品，讨论通往各地市场的物流路线。')
       }
     },
     {
@@ -140,7 +140,7 @@ window.LELEAP_CONTENT = (() => {
         [t('Integrity', '誠信', '诚信'), t('We communicate openly about expectations and commitments.', '坦誠溝通，清楚交代雙方的期望與承諾。', '坦诚沟通，明确双方的期望和承诺。')],
         [t('Innovation', '創新', '创新'), t('We look for new ways to solve everyday problems.', '探索新方法，解決日常生活中的難題。', '探索新方法，解决日常生活中的难题。')],
         [t('Quality', '品質', '品质'), t('We consider how well a product works for the people who use it.', '從用家角度出發，重視產品的實用性與質素。', '从使用者的角度出发，重视产品的实用性与品质。')],
-        [t('Collaboration', '合作', '合作'), t('We listen to buyers, brands and manufacturers to find common ground.', '聆聽買家、品牌與製造商的需要，尋找合作契機。', '倾听买家、品牌和制造商的需求，寻找合作机会。')],
+        [t('Collaboration', '合作', '合作'), t('We listen to buyers, brands and manufacturers to find common ground.', '聆聽買家、品牌與製造商的需要，尋找合作契機。', '倾听采购商、品牌和制造商的需求，寻找合作机会。')],
         [t('Growth', '成長', '成长'), t('We learn from feedback and look for ways to grow with our partners.', '從意見中學習，與夥伴共同成長。', '从反馈中学习，与伙伴共同成长。')]
       ]
     },
@@ -163,11 +163,12 @@ window.LELEAP_CONTENT = (() => {
         [t('Long-term Partnerships', '重視長遠合作', '重视长期合作'),
           t('We aim to agree on expectations early and use feedback from buyers and manufacturers to improve future projects.',
             '我們希望在合作初期釐清雙方期望，並參考買家與製造商的意見，改進日後的合作方式。',
-            '我们希望在合作初期明确双方期望，并根据买家与制造商的反馈，持续改进合作方式。')]
+            '我们希望在合作初期明确双方期望，并根据采购商与制造商的反馈，持续改进合作方式。')]
       ]
     }
   ];
 
+  const brandAction = t('Discuss Brand Partnerships & Distribution', '洽談品牌合作與分銷', '洽谈品牌合作与分销');
   const services = [
     {
       id: 'trading', type: 'trading', name: t('International Trade', '國際貿易', '国际贸易'),
@@ -213,7 +214,7 @@ window.LELEAP_CONTENT = (() => {
         '您想改良現有設計、開發自有品牌產品，或訂製包裝。', '您希望改进现有设计、开发自有品牌产品，或定制包装。'),
       action: t('Enquire About OEM / ODM', '查詢 OEM / ODM 合作', '咨询 OEM / ODM 合作'),
       related: features.productCategories ? categoryLink
-        : { path: 'partnerships?partner=supplier', label: t('Manufacturing Partnerships', '了解製造商合作', '了解制造商合作') },
+        : { path: 'partnerships?partner=supplier', label: t('For Manufacturers & Suppliers', '了解製造商及供應商合作', '了解制造商及供应商合作') },
       intro: t('Exploring customized product development, private label and manufacturing partnerships.', '探討訂製產品開發、自有品牌及生產合作的可能。', '探索定制产品开发、自有品牌及生产合作的机会。'),
       scope: [
         t('OEM Cooperation', 'OEM 合作', 'OEM 合作'),
@@ -231,8 +232,8 @@ window.LELEAP_CONTENT = (() => {
       id: 'distribution', type: 'brand', name: t('Brand Partnerships & Distribution', '品牌合作與分銷', '品牌合作与分销'),
       scenario: t('Your brand is looking for a business partner or exploring distribution channels in a new market.',
         '您的品牌正物色商業夥伴，或考慮在新市場拓展分銷渠道。', '您的品牌正在寻找商业伙伴，或希望在新市场拓展分销渠道。'),
-      action: t('Discuss Distribution', '洽談品牌分銷', '洽谈品牌分销'),
-      related: { path: 'partnerships?partner=brand', label: t('Explore Brand Partnerships', '了解品牌合作', '了解品牌合作') },
+      action: brandAction,
+      related: { path: 'partnerships?partner=brand', label: t('For Brands', '了解品牌方合作', '了解品牌方合作') },
       intro: t('Exploring international brand partnerships, regional distribution and market development opportunities.', '探討國際品牌合作、地區分銷及市場拓展機會。', '探索国际品牌合作、区域分销及市场拓展机会。'),
       scope: [
         t('Brand Partnership', '品牌合作', '品牌合作'),
@@ -376,15 +377,15 @@ window.LELEAP_CONTENT = (() => {
       action: t('Submit a Sourcing Request', '提交採購需求', '提交采购需求'),
       image: {
         src: '', ratio: '16:9',
-        alt: t('International buyers reviewing samples at a meeting.', '國際買家在商務會議上確認產品樣辦。', '国际买家在商务洽谈中确认产品样品。')
+        alt: t('International buyers reviewing samples at a meeting.', '國際買家在商務會議上確認產品樣辦。', '国际采购商在商务洽谈中确认产品样品。')
       }
     },
     {
       type: 'supplier', name: t('For Manufacturers & Suppliers', '製造商及供應商合作', '制造商及供应商合作'),
       shortcut: t('Suppliers', '我是供應商', '我是供应商'),
-      intro: t('We welcome introductions from manufacturers, factories and suppliers with innovative, well-made products.',
-        '歡迎製造商、工廠及供應商介紹優質創新產品，探討合作機會。',
-        '欢迎制造商、工厂及供应商介绍优质创新产品，探讨合作机会。'),
+      intro: t('We invite manufacturers, factories and suppliers to introduce their product ranges and discuss ways to work together.',
+        '歡迎製造商、工廠及供應商介紹產品系列，探討合作機會。',
+        '欢迎制造商、工厂及供应商介绍产品系列，探讨合作机会。'),
       scope: [
         t('Product Introduction', '產品介紹', '产品介绍'),
         t('Supply Cooperation', '供應合作', '供应合作'),
@@ -409,7 +410,7 @@ window.LELEAP_CONTENT = (() => {
         t('Regional Partnership', '地區合作', '区域合作'),
         t('Product Localization', '產品本地化', '产品本地化')
       ],
-      action: t('Discuss Brand Partnerships', '洽談品牌合作', '洽谈品牌合作'),
+      action: brandAction,
       image: {
         src: '', ratio: '16:9',
         alt: t('Brand partners discussing a retail display and promotion plans.', '品牌夥伴商討產品陳列與市場推廣計劃。', '品牌伙伴讨论产品陈列与市场推广计划。')
@@ -437,10 +438,10 @@ window.LELEAP_CONTENT = (() => {
       t('Yes. Choose OEM / ODM and describe the design, packaging or manufacturing needs you would like to discuss. Feasibility depends on the project.',
         '可以。請選擇「OEM / ODM」，說明設計、包裝或生產需要。可行性視乎個別項目而定。',
         '可以。请选择“OEM / ODM”，说明设计、包装或生产需求。可行性取决于具体项目。')],
-    [t('How can we discuss brand representation or distribution?', '如何洽談品牌代理及分銷合作？', '如何洽谈品牌代理及分销合作？'),
-      t('Choose Brand Partnership and introduce your brand, target regions and the kind of distribution arrangement you have in mind.',
-        '請選擇「品牌合作」，介紹品牌、目標地區及期望的分銷方式。',
-        '请选择“品牌合作”，介绍品牌、目标地区及期望的分销方式。')],
+    [t('How can we discuss brand partnerships and distribution?', '如何洽談品牌合作與分銷？', '如何洽谈品牌合作与分销？'),
+      t('Select Brand Partnership on the enquiry form. Describe your brand, target markets and the kind of partnership or distribution arrangement you have in mind.',
+        '請選擇「品牌合作」，介紹品牌、目標市場及期望的合作或分銷方式。',
+        '请选择“品牌合作”，介绍品牌、目标市场及期望的合作或分销方式。')],
     [t('How can I contact LELEAP?', '如何聯絡 LELEAP？', '如何联系 LELEAP？'),
       t('The Contact Us page shows where our contact details will appear. Details are pending and the prototype form cannot send messages.',
         '聯絡資料將於「聯絡我們」頁面公佈。資料尚待確認，現階段的原型表格未能發送訊息。',
@@ -475,14 +476,17 @@ window.LELEAP_CONTENT = (() => {
     optional: t('Additional details (optional)', '補充資料（選填）', '补充信息（选填）'),
     clear: t('Clear draft', '清除草稿', '清空草稿'),
     confirmClear: t('Clear this enquiry and the contact details shared across your drafts?', '確定清除此查詢及各份草稿共用的聯絡資料？', '确定清空本次询盘和各份草稿共用的联系信息？'),
-    draftType: t('Open the saved draft for this enquiry type? To return to what you just wrote, choose “Please select” under Enquiry Type.',
-      '要開啟此查詢類別已有的草稿嗎？剛填寫的內容會保留。您可在「查詢類別」選回「請選擇」繼續填寫。',
-      '要打开该咨询类型已有的草稿吗？刚填写的内容会保留。在“咨询类型”中选回“请选择”即可继续编辑。'),
-    draftCategory: t('Open the saved draft for this product category? To return to what you just wrote, choose “Please select” under Product Category.',
-      '要開啟此產品類別已有的草稿嗎？剛填寫的內容會保留。您可在「產品類別」選回「請選擇」繼續填寫。',
-      '要打开该产品品类已有的草稿吗？刚填写的内容会保留。在“产品品类”中选回“请选择”即可继续编辑。'),
+    draftType: t('This enquiry type already has a draft. Open it to keep both drafts, then choose “Please select” under Enquiry Type to return to your new text. Replacing the saved draft cannot be undone.',
+      '此查詢類別已有草稿。開啟舊稿會保留兩份內容，在「查詢類別」選回「請選擇」即可繼續填寫新稿。舊稿一經覆蓋便無法復原。',
+      '该咨询类型已有草稿。打开旧稿会保留两份内容，在“咨询类型”中选回“请选择”即可继续编辑新稿。旧稿一旦被覆盖就无法恢复。'),
+    draftCategory: t('This product category already has a draft. Open it to keep both drafts, then choose “Please select” under Product Category to return to your new text. Replacing the saved draft cannot be undone.',
+      '此產品類別已有草稿。開啟舊稿會保留兩份內容，在「產品類別」選回「請選擇」即可繼續填寫新稿。舊稿一經覆蓋便無法復原。',
+      '该产品品类已有草稿。打开旧稿会保留两份内容，在“产品品类”中选回“请选择”即可继续编辑新稿。旧稿一旦被覆盖就无法恢复。'),
     keepEditing: t('Keep editing', '繼續填寫', '继续编辑'),
     openDraft: t('Open saved draft', '開啟已有草稿', '打开已有草稿'),
+    replaceDraft: t('Replace saved draft with current details', '用目前內容覆蓋舊稿', '用当前内容覆盖旧稿'),
+    draftSaved: t('Your “{draft}” draft is still in this tab.', '「{draft}」草稿仍保留在此分頁。', '“{draft}”草稿仍保留在当前标签页。'),
+    copyDraft: t('Copy matching details here', '帶入適用的內容', '带入适用的内容'),
     other: t('Other', '其他', '其他'),
     select: t('Please select', '請選擇', '请选择'),
     quantity: t('Estimated Quantity', '預計採購數量', '预计采购数量'),
@@ -509,8 +513,8 @@ window.LELEAP_CONTENT = (() => {
       '请说明需要报价的产品，如果知道型号、数量和目的地，也请一并提供。'),
     supplier: t('Introduce your company, what sets your products apart and how you would like to work together.',
       '請簡介貴公司、產品特色及期望的合作方式。', '请简要介绍贵公司、产品特色及期望的合作方式。'),
-    brand: t('Introduce your brand and describe the representation or distribution arrangements you have in mind.',
-      '請簡介您的品牌及期望的代理或分銷方式。', '请介绍您的品牌及期望的代理或分销方式。'),
+    brand: t('Tell us about your brand, target markets and preferred partnership or distribution model.',
+      '請簡介品牌、目標市場及期望的合作或分銷方式。', '请介绍品牌、目标市场和期望的合作或分销方式。'),
     oem: t('Describe your design, packaging or production needs and the current stage of your project.',
       '請說明設計、包裝或生產需要，以及項目目前的進度。', '请说明设计、包装或生产需求，以及项目目前的进度。'),
     general: t('What would you like to discuss with LELEAP?', '您希望與 LELEAP 洽談甚麼？', '您希望与 LELEAP 洽谈什么？')
